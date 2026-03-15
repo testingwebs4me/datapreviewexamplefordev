@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B2B Dashboard — Preview</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f4f5f7;color:#1a1a2e;padding:24px;}
+.dash{max-width:1100px;margin:0 auto;}
+.preview-banner{background:#1a1a2e;color:#fff;padding:10px 20px;border-radius:10px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;font-size:13px;}
+.preview-banner strong{font-size:14px;}
+.preview-banner span{opacity:.6;}
+.header{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 24px;background:#fff;border:1px solid #e8e8f0;border-radius:14px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.header-left h2{font-size:20px;font-weight:700;color:#1a1a2e;letter-spacing:-0.3px;}
+.header-left p{font-size:13px;color:#888;margin-top:3px;}
+.badge{background:#eef0ff;color:#5b6af0;font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;}
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px;}
+.kpi{background:#fff;border:1px solid #e8e8f0;border-radius:14px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.kpi.alert{border-color:#f5a623;background:#fffbf2;}
+.kpi-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#aaa;margin-bottom:6px;}
+.kpi-val{font-size:22px;font-weight:700;color:#1a1a2e;line-height:1.1;letter-spacing:-0.5px;}
+.kpi-val small{font-size:12px;vertical-align:super;font-weight:500;color:#888;}
+.kpi-delta{font-size:11px;font-weight:600;margin-top:5px;}
+.kpi-delta.up{color:#27ae60;}.kpi-delta.down{color:#e74c3c;}.kpi-delta.warn{color:#f5a623;}
+.row{display:grid;grid-template-columns:1.8fr 1fr;gap:14px;margin-bottom:14px;}
+.card{background:#fff;border:1px solid #e8e8f0;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.card-full{margin-bottom:14px;}
+.card-head{padding:14px 18px 12px;border-bottom:1px solid #f0f0f5;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.card-head h3{font-size:13px;font-weight:700;color:#1a1a2e;}
+.card-head .sub{font-size:11px;color:#aaa;}
+.chart-wrap{padding:16px;position:relative;}
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:10px 18px 0;font-size:11px;color:#888;}
+.legend-item{display:flex;align-items:center;gap:6px;}
+.legend-dot{width:10px;height:10px;border-radius:2px;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th{padding:9px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#aaa;border-bottom:1px solid #f0f0f5;background:#fafafa;}
+td{padding:10px 14px;border-bottom:1px solid #f7f7f9;color:#333;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafaff;}
+.status{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.s-processing{background:#d1ecf1;color:#0c5460;}
+.s-completed{background:#d4edda;color:#155724;}
+.s-pending{background:#fff3cd;color:#856404;}
+.s-cancelled{background:#f8d7da;color:#721c24;}
+.role-admin{background:#eef0ff;color:#5b6af0;display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.role-sub{background:#f0f0f0;color:#666;display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;}
+.s-active{background:#d4f5e2;color:#1a7a44;display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.s-idle{background:#fff3cd;color:#856404;display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.s-dormant{background:#f5e6ff;color:#6f42c1;display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.btn-approve{background:#2ecc71;color:#fff;border:none;border-radius:7px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer;}
+.btn-cancel{background:#e74c3c;color:#fff;border:none;border-radius:7px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer;margin-left:4px;}
+.pending-count{background:#e74c3c;color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:2px 8px;margin-left:6px;}
+.top-num{font-size:11px;font-weight:700;color:#888;background:#f0f0f0;border-radius:4px;padding:2px 7px;display:inline-block;}
+a.order-link{color:#5b6af0;font-weight:600;text-decoration:none;}
+.toggle{display:flex;border:1px solid #e0e0e8;border-radius:8px;overflow:hidden;}
+.toggle button{background:none;border:none;padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;color:#888;}
+.toggle button.active{background:#eef0ff;color:#5b6af0;}
+.bar-cell{display:flex;align-items:center;gap:10px;}
+.bar-bg{flex:1;background:#f0f0f5;border-radius:4px;height:5px;overflow:hidden;}
+.bar-fill{height:5px;border-radius:4px;background:#5b6af0;}
+.delta-t{font-size:11px;font-weight:600;}
+.delta-t.up{color:#27ae60;}.delta-t.down{color:#e74c3c;}
+@media(max-width:800px){.kpi-row{grid-template-columns:repeat(3,1fr);}.row{grid-template-columns:1fr;}}
+@media(max-width:500px){.kpi-row{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<div class="dash">
+
+  <div class="preview-banner">
+    <strong>📊 B2B Dashboard — Design Preview</strong>
+    <span>This is a static preview with dummy data · Actual data comes from WooCommerce</span>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <h2>Al-Noor Trading Co.</h2>
+      <p>Company Insights &nbsp;·&nbsp; March 2025</p>
+    </div>
+    <span class="badge">6 members</span>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">This month (MTD)</div>
+      <div class="kpi-val"><small>SAR </small>84,320</div>
+      <div class="kpi-delta up">▲ 12.4% vs last month</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Last month</div>
+      <div class="kpi-val"><small>SAR </small>75,010</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Year to date</div>
+      <div class="kpi-val"><small>SAR </small>312,890</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg. order value</div>
+      <div class="kpi-val"><small>SAR </small>4,215</div>
+      <div class="kpi-delta down">▼ 3.1% vs last month</div>
+    </div>
+    <div class="kpi alert">
+      <div class="kpi-label">Pending approvals</div>
+      <div class="kpi-val" id="pending-kpi">3</div>
+      <div class="kpi-delta warn">⚠ Action required</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Orders this month</div>
+      <div class="kpi-val">20</div>
+    </div>
+  </div>
+
+  <!-- Spend Trend + Member Chart -->
+  <div class="row">
+    <div class="card">
+      <div class="card-head">
+        <h3>Spend over time</h3>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="sub">SAR</span>
+          <div class="toggle">
+            <button id="btn-week" onclick="switchTrend('week')">Weekly</button>
+            <button id="btn-month" class="active" onclick="switchTrend('month')">Monthly</button>
+          </div>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#5b6af0"></span>Spend</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#2ecc71;opacity:.8"></span>Orders</div>
+      </div>
+      <div class="chart-wrap" style="height:215px;"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Spend by member</h3><span class="sub">Last 3 months</span></div>
+      <div class="chart-wrap" style="height:245px;"><canvas id="memberChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Products + Pending -->
+  <div class="row">
+    <div class="card">
+      <div class="card-head"><h3>Top products</h3><span class="sub">Last 3 months · by qty</span></div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#5b6af0"></span>Printer Paper A4</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#2ecc71"></span>Toner Cartridge</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#f5a623"></span>Stapler HD-45</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#e74c3c"></span>Others</div>
+      </div>
+      <div class="chart-wrap" style="height:170px;"><canvas id="productsChart"></canvas></div>
+      <table>
+        <thead><tr><th>#</th><th>Product</th><th>Qty</th><th>Amount Spent</th></tr></thead>
+        <tbody>
+          <tr><td><span class="top-num">1</span></td><td>Printer Paper A4</td><td>420</td><td>SAR 12,600</td></tr>
+          <tr><td><span class="top-num">2</span></td><td>Toner Cartridge XL</td><td>180</td><td>SAR 27,000</td></tr>
+          <tr><td><span class="top-num">3</span></td><td>Stapler HD-45</td><td>95</td><td>SAR 4,750</td></tr>
+          <tr><td><span class="top-num">4</span></td><td>Whiteboard Markers</td><td>88</td><td>SAR 1,760</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div style="display:flex;align-items:center;">
+          <h3>Pending approvals</h3>
+          <span class="pending-count" id="pending-badge">3</span>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Order</th><th>Member</th><th>Amount</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr id="row-1041"><td><a class="order-link">#1041</a></td><td>Khalid A.</td><td>SAR 8,400</td><td><button class="btn-approve" onclick="act('row-1041')">✓ Approve</button><button class="btn-cancel" onclick="act('row-1041')">✕</button></td></tr>
+          <tr id="row-1038"><td><a class="order-link">#1038</a></td><td>Sara M.</td><td>SAR 3,200</td><td><button class="btn-approve" onclick="act('row-1038')">✓ Approve</button><button class="btn-cancel" onclick="act('row-1038')">✕</button></td></tr>
+          <tr id="row-1035"><td><a class="order-link">#1035</a></td><td>Noura H.</td><td>SAR 1,750</td><td><button class="btn-approve" onclick="act('row-1035')">✓ Approve</button><button class="btn-cancel" onclick="act('row-1035')">✕</button></td></tr>
+        </tbody>
+      </table>
+      <div style="padding:14px 18px 0;border-top:1px solid #f0f0f5;margin-top:4px;">
+        <div class="card-head" style="border:none;padding:0 0 10px;"><h3>Member activity</h3><span class="sub">Last 3 months</span></div>
+        <table>
+          <thead><tr><th>Member</th><th>Role</th><th>Spent</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ahmed K.</strong></td><td><span class="role-admin">Supervisor</span></td><td>SAR 34,100</td><td><span class="s-active">Active</span></td></tr>
+            <tr><td>Khalid A.</td><td><span class="role-sub">Sub</span></td><td>SAR 22,400</td><td><span class="s-active">Active</span></td></tr>
+            <tr><td>Sara M.</td><td><span class="role-sub">Sub</span></td><td>SAR 15,600</td><td><span class="s-active">Active</span></td></tr>
+            <tr><td>Noura H.</td><td><span class="role-sub">Sub</span></td><td>SAR 9,800</td><td><span class="s-idle">Idle</span></td></tr>
+            <tr><td>Faisal Q.</td><td><span class="role-sub">Sub</span></td><td>SAR 2,420</td><td><span class="s-dormant">Dormant</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spend Breakdown Table -->
+  <div class="card card-full">
+    <div class="card-head">
+      <h3 id="breakdown-title">Spend breakdown — monthly</h3>
+      <span class="sub">Most recent first · full year</span>
+    </div>
+    <table>
+      <thead><tr><th id="col-period">Month</th><th>Spend</th><th>Orders</th><th>vs previous</th><th>Share of year</th></tr></thead>
+      <tbody id="breakdown-body"></tbody>
+    </table>
+  </div>
+
+  <!-- Recent Orders -->
+  <div class="card card-full">
+    <div class="card-head"><h3>Recent orders</h3></div>
+    <table>
+      <thead><tr><th>Order</th><th>Member</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        <tr><td><a class="order-link">#1044</a></td><td>Ahmed K.</td><td>SAR 6,300</td><td><span class="status s-processing">Processing</span></td><td>14 Mar 2025</td></tr>
+        <tr><td><a class="order-link">#1043</a></td><td>Sara M.</td><td>SAR 4,800</td><td><span class="status s-completed">Completed</span></td><td>13 Mar 2025</td></tr>
+        <tr><td><a class="order-link">#1042</a></td><td>Khalid A.</td><td>SAR 11,200</td><td><span class="status s-completed">Completed</span></td><td>12 Mar 2025</td></tr>
+        <tr><td><a class="order-link">#1041</a></td><td>Khalid A.</td><td>SAR 8,400</td><td><span class="status s-pending">Pending</span></td><td>11 Mar 2025</td></tr>
+        <tr><td><a class="order-link">#1040</a></td><td>Noura H.</td><td>SAR 2,100</td><td><span class="status s-completed">Completed</span></td><td>10 Mar 2025</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+var monthD={labels:['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'],spend:[42000,55000,38000,61000,47000,58000,72000,64000,80000,75010,68000,84320],orders:[10,13,9,15,11,14,17,15,19,18,16,20]};
+function genWeeks(){var l=[],s=[],o=[],base=new Date('2024-03-18');for(var i=0;i<52;i++){var d=new Date(base);d.setDate(base.getDate()+i*7);var m=d.getMonth(),seas=(m>=8&&m<=10)?1.25:(m>=11||m<=1)?0.85:1.0,r=0.82+Math.random()*0.4,tr=1+(i/52)*0.35,sv=Math.round(11000*seas*r*tr/100)*100;l.push(d.getDate()+' '+'JanFebMarAprMayJunJulAugSepOctNovDec'.slice(m*3,m*3+3));s.push(sv);o.push(Math.max(1,Math.round(sv/4200)));}return{labels:l,spend:s,orders:o};}
+var weekD=genWeeks(),trendChart,currentTrend='month';
+
+function buildTrend(d){
+  if(trendChart)trendChart.destroy();
+  trendChart=new Chart(document.getElementById('trendChart'),{type:'bar',data:{labels:d.labels,datasets:[
+    {label:'Spend',data:d.spend,backgroundColor:'rgba(91,106,240,.15)',borderColor:'#5b6af0',borderWidth:1.5,borderRadius:4,yAxisID:'yS',order:2},
+    {label:'Orders',type:'line',data:d.orders,borderColor:'rgba(46,204,113,.9)',backgroundColor:'transparent',borderDash:[5,3],tension:0.4,pointRadius:currentTrend==='month'?3:0,pointHoverRadius:4,yAxisID:'yO',order:1}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,callbacks:{label:function(c){return c.datasetIndex===0?' SAR '+c.raw.toLocaleString():' Orders: '+c.raw;}}}},scales:{yS:{position:'left',grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:v=>v>=1000?'SAR '+(v/1000).toFixed(0)+'k':'SAR '+v,font:{size:10}}},yO:{position:'right',grid:{drawOnChartArea:false},ticks:{font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10},maxTicksLimit:13,maxRotation:45}}}}});
+}
+
+function buildBreakdown(d,period){
+  var total=d.spend.reduce((a,b)=>a+b,0),maxS=Math.max(...d.spend),rows='';
+  document.getElementById('breakdown-title').textContent='Spend breakdown — '+period;
+  document.getElementById('col-period').textContent=period==='weekly'?'Week of':'Month';
+  for(var i=d.labels.length-1;i>=0;i--){
+    var delta=i>0?Math.round((d.spend[i]-d.spend[i-1])/d.spend[i-1]*100):0;
+    var pct=(d.spend[i]/total*100).toFixed(1);
+    var bw=Math.round(d.spend[i]/maxS*100);
+    rows+='<tr><td><strong>'+d.labels[i]+'</strong></td><td><strong>SAR '+d.spend[i].toLocaleString()+'</strong></td><td>'+d.orders[i]+'</td><td>'+(i>0?'<span class="delta-t '+(delta>=0?'up':'down')+'">'+(delta>=0?'▲':'▼')+' '+Math.abs(delta)+'%</span>':'<span style="color:#aaa">—</span>')+'</td><td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:'+bw+'%"></div></div><span style="font-size:11px;color:#aaa;min-width:32px">'+pct+'%</span></div></td></tr>';
+  }
+  document.getElementById('breakdown-body').innerHTML=rows;
+}
+
+function switchTrend(v){
+  currentTrend=v;
+  document.getElementById('btn-week').className=v==='week'?'active':'';
+  document.getElementById('btn-month').className=v==='month'?'active':'';
+  var d=v==='week'?weekD:monthD;
+  buildTrend(d);buildBreakdown(d,v==='week'?'weekly':'monthly');
+}
+
+new Chart(document.getElementById('memberChart'),{type:'bar',data:{labels:['Ahmed K.','Khalid A.','Sara M.','Noura H.','Faisal Q.'],datasets:[{data:[34100,22400,15600,9800,2420],backgroundColor:['#5b6af0','#2ecc71','#f5a623','#e74c3c','#9b59b6'],borderRadius:6}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' SAR '+c.raw.toLocaleString()}}},scales:{x:{grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:v=>'SAR '+(v/1000).toFixed(0)+'k',font:{size:10}}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+
+new Chart(document.getElementById('productsChart'),{type:'doughnut',data:{labels:['Printer Paper A4','Toner Cartridge XL','Stapler HD-45','Whiteboard Markers','Others'],datasets:[{data:[420,180,95,88,60],backgroundColor:['#5b6af0','#2ecc71','#f5a623','#e74c3c','#9b59b6'],borderWidth:2,borderColor:'#fff',hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{display:false}}}});
+
+var pendingCount=3;
+function act(id){var r=document.getElementById(id);if(!r)return;r.style.transition='opacity .3s';r.style.opacity='.3';setTimeout(()=>{r.remove();pendingCount--;var b=document.getElementById('pending-badge');if(pendingCount<=0){b.style.display='none';}else{b.textContent=pendingCount;}document.getElementById('pending-kpi').textContent=pendingCount;},350);}
+
+switchTrend('month');
+</script>
+</body>
+</html>
